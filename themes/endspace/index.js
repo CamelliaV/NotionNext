@@ -236,7 +236,12 @@ const LayoutSlug = (props) => {
                </div>
                
               <div className="relative z-10">
-                <NotionPage post={post} />
+                <NotionPage
+                  post={post}
+                  showArchiveNoticeBeforeCallout={post?.title?.includes(
+                    '[历史归档]'
+                  )}
+                />
               </div>
 
               {/* Footer of the card - Share Bar（与 siteConfig 布尔/字符串兼容） */}

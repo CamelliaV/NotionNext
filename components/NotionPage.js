@@ -7,9 +7,10 @@ import { bindNotionImageSkeletons } from '@/lib/utils/notionImageSkeleton'
 import mediumZoom from '@fisch0920/medium-zoom'
 import 'katex/dist/katex.min.css'
 import dynamic from 'next/dynamic'
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import { NotionRenderer } from 'react-notion-x'
 import OriginalityProof from './OriginalityProof'
+import { addArchiveNoticeBeforeFirstCallout } from '@/lib/utils/notionArchiveNotice'
 
 /**
  * 整个站点的核心组件
@@ -17,7 +18,11 @@ import OriginalityProof from './OriginalityProof'
  * @param {*} param0
  * @returns
  */
-const NotionPage = ({ post, className }) => {
+const NotionPage = ({
+  post,
+  className,
+  showArchiveNoticeBeforeCallout = false
+}) => {
   // 是否关闭数据库和画册的点击跳转
   const POST_DISABLE_GALLERY_CLICK = siteConfig('POST_DISABLE_GALLERY_CLICK')
   const POST_DISABLE_DATABASE_CLICK = siteConfig('POST_DISABLE_DATABASE_CLICK')
@@ -28,6 +33,10 @@ const NotionPage = ({ post, className }) => {
   const zoomOwnerId = useId()
   const zoomSequence = useRef(0)
   const IMAGE_ZOOM_IN_WIDTH = siteConfig('IMAGE_ZOOM_IN_WIDTH', 1200)
+  const recordMap = useMemo(() => {
+    if (!showArchiveNoticeBeforeCallout) return post?.blockMap
+    return addArchiveNoticeBeforeFirstCallout(post?.blockMap, post?.id)
+  }, [post?.blockMap, post?.id, showArchiveNoticeBeforeCallout])
   // 页面首次打开时执行的勾子
   useEffect(() => {
     // 检测当前的url并自动滚动到对应目标
@@ -171,7 +180,7 @@ const NotionPage = ({ post, className }) => {
       ref={articleRef}
       className={`mx-auto overflow-hidden ${className || ''}`}>
       <NotionRenderer
-        recordMap={post?.blockMap}
+        recordMap={recordMap}
         mapPageUrl={mapPageUrl}
         mapImageUrl={mapImgUrl}
         components={{
